@@ -69,5 +69,15 @@
   "error_virtual": "Pantalla virtual no disponible: %@",
   "preset_tv": "TV y otros",
   "unknown_virtual_display_id": "No existe pantalla virtual con ID %@",
-  "unknown_virtual_display_name": "No existe pantalla virtual llamada \"%@\""
+  "unknown_virtual_display_name": "No existe pantalla virtual llamada \"%@\"",
+  "shortcut_button_help": "Atajo de teclado para encender y apagar esta pantalla",
+  "shortcut_title": "Atajo de teclado",
+  "shortcut_description_format": "Enciende y apaga “%@” desde cualquier app, aunque SimpleDisplay esté en segundo plano.",
+  "shortcut_record": "Grabar atajo",
+  "shortcut_recording": "Pulsa un atajo…",
+  "shortcut_recording_hint": "Usa ⌘, ⌃ o ⌥ con una tecla (las teclas F valen solas). Esc cancela, Borrar lo quita.",
+  "shortcut_clear": "Quitar atajo",
+  "shortcut_needs_modifier": "Añade ⌘, ⌃ o ⌥ a la tecla, o usa una tecla de función.",
+  "shortcut_in_use_display_format": "%@ ya lo usa “%@”.",
+  "shortcut_unavailable_format": "%@ lo usa macOS u otra app. Prueba otro."
 }
