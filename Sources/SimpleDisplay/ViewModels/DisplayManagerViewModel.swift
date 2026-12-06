@@ -68,7 +68,14 @@ final class DisplayManagerViewModel {
     var headlessPending: HeadlessPending?
     private var headlessTask: Task<Void, Never>?
 
+    /// Global on/off shortcuts, keyed by display UUID.
+    private(set) var hotKeys: [String: DisplayHotKey] = [:]
+    private let hotKeyStore = DisplayHotKeyStore()
+
     init() {
+        hotKeys = hotKeyStore.load()
+        HotKeyCenter.shared.onPress = { [weak self] uuid in self?.handleHotKey(uuid: uuid) }
+        registerAllHotKeys()
         virtualService.onDisplayTerminated = { [weak self] id in
             self?.virtualDisplayIDs.remove(id)
             self?.debouncedRefresh()
@@ -462,6 +469,83 @@ final class DisplayManagerViewModel {
         }
     }
 
+    // MARK: - Keyboard Shortcuts
+
+    enum HotKeyError: Error, Equatable {
+        /// Another display already uses this shortcut; carries its name.
+        case usedByDisplay(String)
+        /// macOS refused it, typically because another app owns it.
+        case unavailable
+    }
+
+    func hotKey(for display: DisplayInfo) -> DisplayHotKey? {
+        display.uuid.flatMap { hotKeys[$0] }
+    }
+
+    /// Binds (or, with nil, clears) the shortcut that turns `display` on and off.
+    func setHotKey(_ hotKey: DisplayHotKey?, for display: DisplayInfo) -> Result<Void, HotKeyError> {
+        guard let uuid = display.uuid else { return .failure(.unavailable) }
+        guard let hotKey else {
+            HotKeyCenter.shared.unregister(tag: uuid)
+            hotKeys[uuid] = nil
+            hotKeyStore.save(hotKeys)
+            return .success(())
+        }
+        if let other = hotKeys.first(where: { $0.key != uuid && $0.value.keyCode == hotKey.keyCode && $0.value.carbonModifiers == hotKey.carbonModifiers }) {
+            let name = displays.first { $0.uuid == other.key }?.name ?? other.key
+            return .failure(.usedByDisplay(name))
+        }
+        guard HotKeyCenter.shared.register(hotKey, tag: uuid) else {
+            // Keep the previous binding working if there was one.
+            if let previous = hotKeys[uuid] { HotKeyCenter.shared.register(previous, tag: uuid) }
+            return .failure(.unavailable)
+        }
+        hotKeys[uuid] = hotKey
+        hotKeyStore.save(hotKeys)
+        return .success(())
+    }
+
+    /// While a shortcut is being recorded the registered ones are released, so
+    /// pressing an existing combination reaches the recorder instead of firing.
+    func suspendHotKeys(_ suspended: Bool) {
+        if suspended {
+            HotKeyCenter.shared.unregisterAll()
+        } else {
+            registerAllHotKeys()
+        }
+    }
+
+    private func registerAllHotKeys() {
+        for (uuid, hotKey) in hotKeys {
+            HotKeyCenter.shared.register(hotKey, tag: uuid)
+        }
+    }
+
+    /// A display's shortcut was pressed: the same toggle the row's switch does.
+    /// The display is found by UUID, so a display that is off (a ghost row)
+    /// is turned back on by the same shortcut.
+    private func handleHotKey(uuid: String) {
+        guard !isBusy else {
+            logger.info("Shortcut ignored: another display operation is in progress")
+            NSSound.beep()
+            return
+        }
+        refresh()
+        guard let display = displays.first(where: { $0.uuid == uuid }) else {
+            logger.info("Shortcut ignored: display \(uuid) is not connected")
+            NSSound.beep()
+            return
+        }
+        // Same guard as the switch: never turn off the only active display.
+        if display.isActive && activeDisplays.count <= 1 {
+            logger.info("Shortcut ignored: '\(display.name)' is the only active display")
+            NSSound.beep()
+            return
+        }
+        logger.info("Shortcut: turning '\(display.name)' \(display.isActive ? "off" : "on", privacy: .public)")
+        toggleDisplay(display)
+    }
+
     // MARK: - Headless Countdown
 
     private static let headlessCountdownSeconds = 15
@@ -688,6 +772,8 @@ final class DisplayManagerViewModel {
         if let uuid = display.uuid {
             disabledGhosts[uuid] = nil
             statePersistence.forget(uuid: uuid)
+            // Same reusable-slot reason: a shortcut must not pass to the next display.
+            if hotKeys[uuid] != nil { _ = setHotKey(nil, for: display) }
         }
     }
 

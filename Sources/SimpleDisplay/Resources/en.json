@@ -69,5 +69,15 @@
   "error_virtual": "Virtual display unavailable: %@",
   "preset_tv": "TV & Others",
   "unknown_virtual_display_id": "No virtual display with ID %@",
-  "unknown_virtual_display_name": "No virtual display named \"%@\""
+  "unknown_virtual_display_name": "No virtual display named \"%@\"",
+  "shortcut_button_help": "Keyboard shortcut to turn this display on and off",
+  "shortcut_title": "Keyboard Shortcut",
+  "shortcut_description_format": "Turns “%@” on and off from any app, even while SimpleDisplay is in the background.",
+  "shortcut_record": "Record Shortcut",
+  "shortcut_recording": "Press a shortcut…",
+  "shortcut_recording_hint": "Use ⌘, ⌃ or ⌥ with a key (F-keys work alone). Esc cancels, Delete clears.",
+  "shortcut_clear": "Remove shortcut",
+  "shortcut_needs_modifier": "Add ⌘, ⌃ or ⌥ to the key, or use a function key.",
+  "shortcut_in_use_display_format": "%@ is already used by “%@”.",
+  "shortcut_unavailable_format": "%@ is taken by macOS or another app. Try another one."
 }

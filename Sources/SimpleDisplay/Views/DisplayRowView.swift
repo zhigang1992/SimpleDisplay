@@ -4,6 +4,7 @@ struct DisplayRowView: View {
     @Environment(DisplayManagerViewModel.self) private var viewModel
     @Environment(LocaleManager.self) private var locale
     let display: DisplayInfo
+    @State private var showingShortcut = false
 
     private var isConfiguring: Bool {
         viewModel.navigationState == .configuringDisplay(display.id)
@@ -69,6 +70,30 @@ struct DisplayRowView: View {
             }
 
             Spacer()
+
+            // Global on/off shortcut. Needs a UUID: that is what it is saved under.
+            if display.uuid != nil {
+                Button {
+                    showingShortcut.toggle()
+                } label: {
+                    if let hotKey = viewModel.hotKey(for: display) {
+                        Text(verbatim: hotKey.displayString)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Image(systemName: "keyboard")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .buttonStyle(.borderless)
+                .help(locale.t("shortcut_button_help"))
+                .popover(isPresented: $showingShortcut, arrowEdge: .bottom) {
+                    DisplayShortcutView(display: display)
+                        .environment(viewModel)
+                        .environment(locale)
+                }
+            }
 
             // Mirror onto main / stop mirroring: a separate, reversible state
             // from on/off. Physical displays only: a virtual display as a mirror

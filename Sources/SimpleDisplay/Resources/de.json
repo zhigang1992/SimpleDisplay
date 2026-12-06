@@ -69,5 +69,15 @@
   "error_virtual": "Virtueller Bildschirm nicht verfügbar: %@",
   "preset_tv": "TV & Andere",
   "unknown_virtual_display_id": "Kein virtueller Bildschirm mit ID %@",
-  "unknown_virtual_display_name": "Kein virtueller Bildschirm namens \"%@\""
+  "unknown_virtual_display_name": "Kein virtueller Bildschirm namens \"%@\"",
+  "shortcut_button_help": "Tastaturkurzbefehl zum Ein- und Ausschalten dieses Bildschirms",
+  "shortcut_title": "Tastaturkurzbefehl",
+  "shortcut_description_format": "Schaltet „%@“ aus jeder App ein und aus, auch wenn SimpleDisplay im Hintergrund läuft.",
+  "shortcut_record": "Kurzbefehl aufnehmen",
+  "shortcut_recording": "Kurzbefehl drücken …",
+  "shortcut_recording_hint": "⌘, ⌃ oder ⌥ mit einer Taste verwenden (F-Tasten gehen allein). Esc bricht ab, Rückschritt entfernt.",
+  "shortcut_clear": "Kurzbefehl entfernen",
+  "shortcut_needs_modifier": "Füge ⌘, ⌃ oder ⌥ hinzu oder verwende eine Funktionstaste.",
+  "shortcut_in_use_display_format": "%@ wird bereits von „%@“ verwendet.",
+  "shortcut_unavailable_format": "%@ ist von macOS oder einer anderen App belegt. Versuche einen anderen."
 }
