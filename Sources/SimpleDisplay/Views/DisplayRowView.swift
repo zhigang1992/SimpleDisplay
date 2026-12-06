@@ -51,6 +51,9 @@ struct DisplayRowView: View {
                         .font(.callout)
                         .fontWeight(.medium)
                         .foregroundStyle(display.isActive ? .primary : .secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .help(Text(verbatim: display.name))
                     if display.isVirtual {
                         BadgeView(text: locale.t("badge_virtual"), color: .purple)
                     }
@@ -68,8 +71,11 @@ struct DisplayRowView: View {
                     modeMenu
                 }
             }
+            // The name column claims width before the spacer and the trailing
+            // controls, so names only truncate when the row is truly full.
+            .layoutPriority(1)
 
-            Spacer()
+            Spacer(minLength: 4)
 
             // Global on/off shortcut. Needs a UUID: that is what it is saved under.
             if display.uuid != nil {
@@ -77,9 +83,7 @@ struct DisplayRowView: View {
                     showingShortcut.toggle()
                 } label: {
                     if let hotKey = viewModel.hotKey(for: display) {
-                        Text(verbatim: hotKey.displayString)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(.secondary)
+                        KeyHintView(text: hotKey.displayString)
                     } else {
                         Image(systemName: "keyboard")
                             .font(.callout)
@@ -87,7 +91,8 @@ struct DisplayRowView: View {
                     }
                 }
                 .buttonStyle(.borderless)
-                .help(locale.t("shortcut_button_help"))
+                .fixedSize()
+                .help(shortcutHelp)
                 .popover(isPresented: $showingShortcut, arrowEdge: .bottom) {
                     DisplayShortcutView(display: display)
                         .environment(viewModel)
@@ -203,6 +208,12 @@ struct DisplayRowView: View {
         }
     }
 
+    private var shortcutHelp: String {
+        let help = locale.t("shortcut_button_help")
+        guard let hotKey = viewModel.hotKey(for: display) else { return help }
+        return "\(hotKey.displayString) — \(help)"
+    }
+
     private var iconName: String {
         if display.isVirtual { return "rectangle.dashed" }
         if display.isBuiltIn { return "laptopcomputer" }
@@ -229,5 +240,32 @@ struct BadgeView: View {
             .background(color.opacity(0.15))
             .foregroundStyle(color)
             .clipShape(Capsule())
+            .lineLimit(1)
+            .fixedSize()
+    }
+}
+
+/// A recorded shortcut drawn like a small keycap, so it sits in the row the
+/// same way the keyboard icon does instead of as loose text.
+struct KeyHintView: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.system(size: 10, weight: .medium, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(Color.primary.opacity(0.06))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.18), lineWidth: 0.5)
+            )
     }
 }
